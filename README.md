@@ -6,7 +6,62 @@ This project builds a Tata Play Subscriber Retention & Support Copilot using dat
 
 The project is organized into four parts covering data foundation, churn prediction, customer segmentation and revenue prediction, and the support copilot.
 
-## Part A — Data Foundation
+## Reproduce
+
+### Requirements
+
+- Python 3.12
+- Git
+- Required packages listed in `requirements.txt`
+
+### Setup
+
+Create and activate a virtual environment:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```powershell
+pip install -r requirements.txt
+```
+
+### Execution Order
+
+Run the supplied data generator:
+
+```powershell
+python generate_data.py
+```
+
+Run the data cleaning and database preparation scripts, followed by feature engineering and model training:
+
+```powershell
+python src/data_processing.py
+python src/feature_engineering.py
+python src/train_model.py
+```
+
+Run segmentation and revenue prediction:
+
+```powershell
+python src/segmentation.py
+```
+
+Run the support copilot and structured extraction:
+
+```powershell
+python src/extraction.py
+python src/rag.py
+python src/copilot.py
+```
+
+The exact scripts should be run from the repository root. The mock LLM is used for demonstrations; live API access is optional and requires an appropriately configured environment variable.
+
+## Part A
 
 ### 1. Project Overview
 
@@ -220,11 +275,9 @@ Completed:
 - Four SQL analytical queries.
 - Verification of query outputs against expected results.
 
----
+## Part B
 
-# Part B — Churn Prediction
-
-## 1. Objective
+### 1. Objective
 
 Built a machine learning pipeline to predict subscriber churn and prioritize retention actions.
 
@@ -232,7 +285,7 @@ Target variable: `churned`
 
 The cleaned dataset contains 2,400 subscribers, of which 514 are churners (21.42%).
 
-## 2. Feature Engineering
+### 2. Feature Engineering
 
 Created recharge behaviour features using recharge records from October 1, 2025, to March 31, 2026:
 
@@ -247,7 +300,7 @@ The following columns were excluded to prevent target leakage:
 - `closure_request_logged`
 - `next_cycle_recharge_inr`
 
-## 3. Data Splitting and Preprocessing
+### 3. Data Splitting and Preprocessing
 
 Used stratified splitting with `random_state=42`.
 
@@ -265,7 +318,7 @@ Preprocessing:
 
 The test set was not used for model selection or threshold tuning.
 
-## 4. Model Selection
+### 4. Model Selection
 
 Compared Logistic Regression, Decision Tree and Random Forest models.
 
@@ -280,7 +333,7 @@ The classification threshold was selected using validation data based on busines
 
 Selected threshold: **0.30**
 
-## 5. Final Test Results
+### 5. Final Test Results
 
 | Metric | Result |
 |---|---:|
@@ -309,11 +362,9 @@ Saved model: `models/churn_model.joblib`
 
 Test predictions: `outputs/test_scores.csv`
 
----
+## Part C
 
-# Part C — Customer Segmentation and Revenue Prediction
-
-## 1. Customer Segmentation
+### 1. Customer Segmentation
 
 Applied K-Means clustering to identify four business-facing subscriber segments.
 
@@ -335,13 +386,13 @@ Key findings:
 
 Saved output: `outputs/segments.csv`
 
-## 2. New Subscriber Assignment
+### 2. New Subscriber Assignment
 
 Compared manual Euclidean distances to the four cluster centroids with the K-Means prediction.
 
 The nearest-centroid calculation and model prediction matched for the test sample.
 
-## 3. Correlation Analysis
+### 3. Correlation Analysis
 
 Identified strong correlations among viewing behaviour features.
 
@@ -355,7 +406,7 @@ Identified strong correlations among viewing behaviour features.
 
 These correlated variables may introduce multicollinearity in regression models.
 
-## 4. Revenue Prediction
+### 4. Revenue Prediction
 
 Trained Linear Regression, Ridge Regression and Lasso Regression models to predict next-cycle recharge amounts for non-churned subscribers.
 
@@ -371,7 +422,7 @@ Lasso reduced some feature coefficients to zero, demonstrating feature selection
 
 A coefficient stability experiment showed lower variation for Ridge than Linear Regression in the tested subsamples.
 
-## 5. Retention Priority
+### 5. Retention Priority
 
 Combined churn probabilities and predicted next-cycle recharge amounts to calculate revenue at risk.
 
@@ -384,11 +435,9 @@ Saved output: `outputs/retention_priority.csv`
 
 The priority list is based on the assignment's test-set data and is illustrative rather than a prospective business evaluation.
 
----
+## Part D
 
-# Part D — Support Copilot
-
-## 1. Reliable LLM Client
+### 1. Reliable LLM Client
 
 Implemented an LLM client supporting mock and optional live modes.
 
@@ -402,7 +451,7 @@ Features:
 
 The mock mode was used for project demonstrations and evaluation.
 
-## 2. Ticket Classification
+### 2. Ticket Classification
 
 Implemented ticket classification using LangChain prompt templates and a four-category classification scheme.
 
@@ -420,7 +469,7 @@ Four remaining misclassifications involved ambiguous or multiple customer intent
 
 Saved output: `outputs/ticket_classification.csv`
 
-## 3. Structured Extraction
+### 3. Structured Extraction
 
 Used Pydantic to validate structured ticket extraction.
 
@@ -442,7 +491,7 @@ Implemented parser validation and retry handling when the model returned invalid
 
 Saved output: `outputs/ticket_extractions.jsonl`
 
-## 4. Retrieval-Augmented Generation
+### 4. Retrieval-Augmented Generation
 
 Created a policy knowledge base using five policy documents.
 
@@ -472,7 +521,7 @@ The system uses an explicit fallback:
 
 Saved output: `outputs/rag_eval.csv`
 
-## 5. Retention Copilot
+### 5. Retention Copilot
 
 Implemented a retention brief generator for the 15 subscribers in the retention priority list.
 
@@ -514,104 +563,9 @@ All 15 briefs passed validation and cited `retention_offers_policy.txt`.
 
 Saved output: `outputs/retention_briefs.jsonl`
 
----
+## Limitations and Next Steps
 
-# Project Structure
-
-```text
-tata-play-capstone/
-├── data/
-│   ├── raw/
-│   ├── clean/
-│   ├── processed/
-│   ├── policies/
-│   └── tataplay.db
-├── models/
-│   └── churn_model.joblib
-├── notebooks/
-├── outputs/
-│   ├── test_scores.csv
-│   ├── segments.csv
-│   ├── retention_priority.csv
-│   ├── ticket_classification.csv
-│   ├── ticket_extractions.jsonl
-│   ├── rag_eval.csv
-│   └── retention_briefs.jsonl
-├── reports/
-├── sql/
-│   └── queries.sql
-├── src/
-│   ├── features.py
-│   ├── feature_engineering.py
-│   ├── train_model.py
-│   ├── segmentation.py
-│   ├── copilot.py
-│   ├── extraction.py
-│   └── rag.py
-├── generate_data.py
-├── mock_llm.py
-├── requirements.txt
-└── README.md
-```
-
-## Reproduce
-
-## Requirements
-
-- Python 3.12
-- Git
-- Required packages listed in `requirements.txt`
-
-## Setup
-
-Create and activate a virtual environment:
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-```
-
-Install dependencies:
-
-```powershell
-pip install -r requirements.txt
-```
-
-## Execution Order
-
-Run the supplied data generator:
-
-```powershell
-python generate_data.py
-```
-
-Run the data cleaning and database preparation scripts, followed by feature engineering and model training:
-
-```powershell
-python src/data_processing.py
-python src/feature_engineering.py
-python src/train_model.py
-```
-
-Run segmentation and revenue prediction:
-
-```powershell
-python src/segmentation.py
-```
-
-Run the support copilot and structured extraction:
-
-```powershell
-python src/extraction.py
-python src/rag.py
-python src/copilot.py
-```
-
-The exact scripts should be run from the repository root. The mock LLM is used for demonstrations; live API access is optional and requires an appropriately configured environment variable.
-
-# Limitations and Next Steps
-
-## Limitations
+### Limitations
 
 1. **Synthetic data:** The project uses generated subscriber, recharge and ticket records. Real customer behaviour may differ.
 2. **Historical observation window:** Recharge behaviour is based on a fixed observation window ending March 31, 2026. Model performance may change as customer behaviour changes.
@@ -620,4 +574,3 @@ The exact scripts should be run from the repository root. The mock LLM is used f
 5. **Limited policy knowledge base:** RAG evaluation uses five policy documents and a small set of 16 evaluation questions.
 6. **Model generalization:** Churn predictions and segmentation results require evaluation on future real-world data before operational use.
 7. **Retrieval threshold:** Similarity scores for some answerable and unanswerable questions are relatively close, so retrieval confidence needs further calibration.
-
