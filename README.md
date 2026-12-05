@@ -1,5 +1,11 @@
 # Tata Play Subscriber Retention & Support Copilot
 
+## Overview
+
+This project builds a Tata Play Subscriber Retention & Support Copilot using data engineering, machine learning, customer segmentation, revenue prediction, and LLM-powered support automation.
+
+The project is organized into four parts covering data foundation, churn prediction, customer segmentation and revenue prediction, and the support copilot.
+
 ## Part A — Data Foundation
 
 ### 1. Project Overview
@@ -548,7 +554,7 @@ tata-play-capstone/
 └── README.md
 ```
 
-# Reproducing the Project
+## Reproduce
 
 ## Requirements
 
