@@ -530,18 +530,15 @@ tata-play-capstone/
 │   ├── ticket_classification.csv
 │   ├── ticket_extractions.jsonl
 │   ├── rag_eval.csv
-|   |__ rag_evaluation.csv
 │   └── retention_briefs.jsonl
 ├── reports/
 ├── sql/
 │   └── queries.sql
 ├── src/
-│   ├── data_processing.py
 │   ├── features.py
 │   ├── feature_engineering.py
 │   ├── train_model.py
 │   ├── segmentation.py
-│   ├── llm_client.py
 │   ├── copilot.py
 │   ├── extraction.py
 │   └── rag.py
